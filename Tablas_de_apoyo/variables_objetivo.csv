@@ -1,0 +1,51 @@
+﻿bloque;prueba;nombre_final;tipo;obligatoria;descripcion
+identificacion;SABER11;estu_consecutivo;cod;True;Consecutivo unico del estudiante en Saber 11, identificador de registro
+identificacion;SABER11;periodo;cod;True;Periodo (anio-semestre) en que el estudiante presento Saber 11
+colegio;SABER11;colegio_cole_nombre_establecimiento_s11;chr;False;Nombre del establecimiento educativo, Saber 11
+resultados_s11;SABER11;desempeno_desemp_c_naturales_s11;int;False;Nivel de desempeno en Ciencias Naturales, Saber 11
+resultados_s11;SABER11;desempeno_desemp_ingles_s11;chr;False;"Nivel de desempeno en ingles, Saber 11. Escala del Marco Comun Europeo (A-, A1, A2, B+, B1); se conserva como texto, a diferencia de los demas desempenos que son ordinales 1 a 4"
+resultados_s11;SABER11;desempeno_desemp_lectura_critica_s11;int;False;Nivel de desempeno en Lectura Critica, Saber 11
+resultados_s11;SABER11;desempeno_desemp_matematicas_s11;int;False;Nivel de desempeno en Matematicas, Saber 11
+resultados_s11;SABER11;desempeno_desemp_sociales_ciudadanas_s11;int;False;Nivel de desempeno en Sociales y Ciudadanas, Saber 11
+resultados_s11;SABER11;percentil_percentil_c_naturales_s11;num;False;Percentil en Ciencias Naturales, Saber 11, escala 1-100
+resultados_s11;SABER11;percentil_percentil_global_s11;num;False;Percentil global, Saber 11, escala 1-100
+resultados_s11;SABER11;percentil_percentil_ingles_s11;num;False;Percentil en Ingles, Saber 11, escala 1-100
+resultados_s11;SABER11;percentil_percentil_lectura_critica_s11;num;False;Percentil en Lectura Critica, Saber 11, escala 1-100
+resultados_s11;SABER11;percentil_percentil_matematicas_s11;num;False;Percentil en Matematicas, Saber 11, escala 1-100
+resultados_s11;SABER11;percentil_percentil_sociales_ciudadanas_s11;num;False;Percentil en Sociales y Ciudadanas, Saber 11, escala 1-100
+resultados_s11;SABER11;puntaje_punt_c_naturales_s11;num;False;Puntaje en Ciencias Naturales, Saber 11, escala 0-100
+resultados_s11;SABER11;puntaje_punt_global_s11;num;False;Puntaje global de Saber 11, escala 0-500
+resultados_s11;SABER11;puntaje_punt_ingles_s11;num;False;Puntaje en Ingles, Saber 11, escala 0-100
+resultados_s11;SABER11;puntaje_punt_lectura_critica_s11;num;False;Puntaje en Lectura Critica, Saber 11, escala 0-100
+resultados_s11;SABER11;puntaje_punt_matematicas_s11;num;False;Puntaje en Matematicas, Saber 11, escala 0-100
+resultados_s11;SABER11;puntaje_punt_sociales_ciudadanas_s11;num;False;Puntaje en Sociales y Ciudadanas, Saber 11, escala 0-100
+identificacion;SABERPRO;estu_consecutivo;cod;True;Consecutivo unico del estudiante en Saber Pro, identificador de registro
+identificacion;SABERPRO;periodo;cod;True;Periodo (anio-semestre) en que el estudiante presento Saber Pro
+institucion;SABERPRO;institucion_inst_caracter_academico_pro;chr;False;Caracter academico de la institucion, Saber Pro (universidad, tecnologica, etc.)
+institucion;SABERPRO;institucion_inst_nombre_institucion_pro;chr;False;Nombre de la institucion de educacion superior, Saber Pro
+programa;SABERPRO;programa_estu_nucleo_pregrado_pro;chr;False;Nucleo basico del conocimiento del programa de pregrado, Saber Pro
+programa;SABERPRO;programa_estu_prgm_academico_pro;chr;False;Nombre del programa academico que cursa el estudiante, Saber Pro
+programa;SABERPRO;programa_estu_snies_prgmacademico_pro;cod;False;Codigo SNIES del programa academico, Saber Pro
+resultados_pro;SABERPRO;desempeno_mod_competen_ciudada_desem_pro;int;False;Nivel de desempeno en Competencias Ciudadanas, Saber Pro
+resultados_pro;SABERPRO;desempeno_mod_comuni_escrita_desem_pro;int;False;Nivel de desempeno en Comunicacion Escrita, Saber Pro
+resultados_pro;SABERPRO;desempeno_mod_ingles_desem_pro;chr;False;Nivel de desempeno en Ingles, Saber Pro
+resultados_pro;SABERPRO;desempeno_mod_lectura_critica_desem_pro;int;False;Nivel de desempeno en Lectura Critica, Saber Pro
+resultados_pro;SABERPRO;desempeno_mod_razona_cuantitat_desem_pro;int;False;Nivel de desempeno en Razonamiento Cuantitativo, Saber Pro
+resultados_pro;SABERPRO;percentil_mod_competen_ciudada_pnal_pro;num;False;Percentil nacional en Competencias Ciudadanas, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_mod_competen_ciudada_pnbc_pro;num;False;Percentil por nucleo basico del conocimiento en Competencias Ciudadanas, Saber Pro
+resultados_pro;SABERPRO;percentil_mod_comuni_escrita_pnal_pro;num;False;Percentil nacional en Comunicacion Escrita, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_mod_comuni_escrita_pnbc_pro;num;False;Percentil por nucleo basico del conocimiento en Comunicacion Escrita, Saber Pro
+resultados_pro;SABERPRO;percentil_mod_ingles_pnal_pro;num;False;Percentil nacional en Ingles, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_mod_ingles_pnbc_pro;num;False;Percentil por nucleo basico del conocimiento en Ingles, Saber Pro
+resultados_pro;SABERPRO;percentil_mod_lectura_critica_pnal_pro;num;False;Percentil nacional en Lectura Critica, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_mod_lectura_critica_pnbc_pro;num;False;Percentil por nucleo basico del conocimiento en Lectura Critica, Saber Pro
+resultados_pro;SABERPRO;percentil_mod_razona_cuantitativo_pnal_pro;num;False;Percentil nacional en Razonamiento Cuantitativo, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_mod_razona_cuantitativo_pnbc_pro;num;False;Percentil por nucleo basico del conocimiento en Razonamiento Cuantitativo, Saber Pro
+resultados_pro;SABERPRO;percentil_percentil_global_pro;num;False;Percentil global, Saber Pro, escala 1-100
+resultados_pro;SABERPRO;percentil_percentil_nbc_pro;num;False;Percentil global por nucleo basico del conocimiento, Saber Pro
+resultados_pro;SABERPRO;puntaje_mod_competen_ciudada_punt_pro;num;False;Puntaje en Competencias Ciudadanas, Saber Pro, escala 0-300 (cubre 0-17 en 2014-2015)
+resultados_pro;SABERPRO;puntaje_mod_comuni_escrita_punt_pro;num;False;Puntaje en Comunicacion Escrita, Saber Pro, escala 0-300 (cubre 0-17 en 2014-2015)
+resultados_pro;SABERPRO;puntaje_mod_ingles_punt_pro;num;False;Puntaje en Ingles, Saber Pro, escala 0-300 (cubre 0-17 en 2014-2015)
+resultados_pro;SABERPRO;puntaje_mod_lectura_critica_punt_pro;num;False;Puntaje en Lectura Critica, Saber Pro, escala 0-300 (cubre 0-17 en 2014-2015)
+resultados_pro;SABERPRO;puntaje_mod_razona_cuantitat_punt_pro;num;False;Puntaje en Razonamiento Cuantitativo, Saber Pro, escala 0-300 (cubre 0-17 en 2014-2015)
+resultados_pro;SABERPRO;puntaje_punt_global_pro;num;False;Puntaje global de Saber Pro, escala 0-300

@@ -1,0 +1,85 @@
+# Configuracion del proyecto ICFES
+
+anios:
+  saber11:
+    - 2014
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+
+  saberpro:
+    - 2014
+    - 2015
+    - 2016
+    - 2017
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+
+fecha_consulta_dataicfes: "2026-08"
+
+rutas:
+  raw_saber11: "data/raw/saber11"
+  raw_saberpro: "data/raw/saberpro"
+  raw_cruces: "data/raw/cruces"
+
+  interim_saber11: "data/interim/saber11"
+  interim_saberpro: "data/interim/saberpro"
+  interim_cruces: "data/interim/cruces"
+
+  processed: "data/processed"
+  docs: "docs"
+  output: "output"
+  logs: "output/logs"
+
+lectura:
+  encoding: "UTF-8"
+  separadores_candidatos:
+    - ","
+    - ";"
+    - "\t"
+    - "|"
+  modo_muestra: true
+  n_muestra: 50000
+
+llaves:
+  usar_archivo_cruces: true
+  col_cruce_s11: "estu_consecutivo_sb11"       
+  col_cruce_pro: "estu_consecutivo_sbpro"       
+  col_periodo_s11_cruce: "periodo_sb11"         
+  col_periodo_pro_cruce: "periodo_sbpro"        
+  col_id_en_s11: "estu_consecutivo"             
+  col_id_en_pro: "estu_consecutivo"             
+
+cruce:
+  tipo_union: "inner"
+  regla_saber11: "primera"
+  regla_saberpro: "primera_posterior"
+  excluir_orden_invertido: true
+
+rezago:
+  min_plausible: 3
+  max_plausible: 12
+  accion_implausible: "marcar"
+
+salida:
+  archivo_base: "output/base_final.csv"
+  separador: ","
+  encoding: "UTF-8"
+  decimal: "."
+  nombres_minuscula_sin_tildes: true
+
+semilla: 2026
+

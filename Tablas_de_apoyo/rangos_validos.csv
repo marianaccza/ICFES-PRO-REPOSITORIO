@@ -1,0 +1,51 @@
+﻿variable_final;minimo;maximo;fuente
+colegio_cole_nombre_establecimiento_s11;;;Texto - Nombre del establecimiento educativo. Diccionario Saber 11
+desempeno_desemp_c_naturales_s11;1;4;"Niveles de desempeno Saber 11 (1 a 4); Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con datos observados"
+desempeno_desemp_ingles_s11;;;Variable categorica (no numerica). Dominio valido: A-, A1, A2, B+, B1. Fuente: Diccionario Saber 11 (abr-2026). Sin minimo/maximo: validar por dominio, no por rango
+desempeno_desemp_lectura_critica_s11;1;4;"Niveles de desempeno Saber 11 (1 a 4); Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con datos observados"
+desempeno_desemp_matematicas_s11;1;4;"Niveles de desempeno Saber 11 (1 a 4); Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con datos observados"
+desempeno_desemp_sociales_ciudadanas_s11;1;4;"Niveles de desempeno Saber 11 (1 a 4); Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con datos observados"
+desempeno_mod_competen_ciudada_desem_pro;1;4;Diccionario Saber Pro (jul-2025), Rango [1, 4]
+desempeno_mod_comuni_escrita_desem_pro;1;4;Diccionario Saber Pro (jul-2025), Rango [1, 4]
+desempeno_mod_ingles_desem_pro;;;Variable categorica (no numerica). Dominio valido: -A1, A1, A2, B1, B2. Fuente: Diccionario Saber Pro (jul-2025). Sin minimo/maximo: validar por dominio, no por rango
+desempeno_mod_lectura_critica_desem_pro;1;4;Diccionario Saber Pro (jul-2025), Rango [1, 4]
+desempeno_mod_razona_cuantitat_desem_pro;1;4;Diccionario Saber Pro (jul-2025), Rango [1, 4]
+institucion_inst_caracter_academico_pro;;;Texto categorica - UNIVERSIDAD / INSTITUCION UNIVERSITARIA / INSTITUCION TECNOLOGICA / TECNICA PROFESIONAL / ESCUELA NORMAL SUPERIOR. Diccionario Saber Pro (jul-2025)
+institucion_inst_nombre_institucion_pro;;;Texto - Nombre de la IES. Diccionario Saber Pro (jul-2025)
+estu_consecutivo;;;Texto - Id publico del estudiante. Diccionario Saber Pro (jul-2025)
+estu_consecutivo;;;Texto - Id publico del estudiante. Diccionario Saber 11
+periodo;;;Numerica - Periodo de presentacion del examen. Diccionario Saber Pro (jul-2025)
+periodo;;;Numerica - Periodo de presentacion del examen. Diccionario Saber 11
+percentil_mod_competen_ciudada_pnal_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_competen_ciudada_pnbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_comuni_escrita_pnal_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_comuni_escrita_pnbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_ingles_pnal_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_ingles_pnbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_lectura_critica_pnal_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_lectura_critica_pnbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_razona_cuantitativo_pnal_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_mod_razona_cuantitativo_pnbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_percentil_c_naturales_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+percentil_percentil_global_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_percentil_global_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+percentil_percentil_ingles_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+percentil_percentil_lectura_critica_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+percentil_percentil_matematicas_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+percentil_percentil_nbc_pro;1;100;Diccionario Saber Pro (jul-2025), Rango [1, 100]
+percentil_percentil_sociales_ciudadanas_s11;1;100;"Definicion de percentil (1 a 100); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+programa_estu_nucleo_pregrado_pro;;;Texto - Nombre del nucleo de pregrado. Diccionario Saber Pro (jul-2025)
+programa_estu_prgm_academico_pro;;;Texto - Nombre del programa academico. Diccionario Saber Pro (jul-2025)
+programa_estu_snies_prgmacademico_pro;;;Texto - Codigo SNIES del programa academico. Diccionario Saber Pro (jul-2025)
+puntaje_mod_competen_ciudada_punt_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_mod_comuni_escrita_punt_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_mod_ingles_punt_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_mod_lectura_critica_punt_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_mod_razona_cuantitat_punt_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_punt_c_naturales_s11;0;100;"Escala oficial Saber 11 desde 2014-2; Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con perfil_puntajes_muestra.csv"
+puntaje_punt_global_pro;0;300;Diccionario Saber Pro (jul-2025), Rango [0, 300]
+puntaje_punt_global_s11;0;500;"Escala oficial Saber 11 desde 2014-2 (suma ponderada 5 areas); Diccionario Saber 11 (abr-2026) solo declara Numerica"
+puntaje_punt_ingles_s11;0;100;"Escala oficial Saber 11 desde 2014-2; Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con perfil_puntajes_muestra.csv"
+puntaje_punt_lectura_critica_s11;0;100;"Escala oficial Saber 11 desde 2014-2; Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con perfil_puntajes_muestra.csv"
+puntaje_punt_matematicas_s11;0;100;"Escala oficial Saber 11 desde 2014-2; Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con perfil_puntajes_muestra.csv"
+puntaje_punt_sociales_ciudadanas_s11;0;100;"Escala oficial Saber 11 desde 2014-2; Diccionario Saber 11 (abr-2026) solo declara Numerica - verificar con perfil_puntajes_muestra.csv"

@@ -1,0 +1,22 @@
+# Originales y derivados con registros individuales
+/Archivos_originales/
+/Archivos_generados/
+/Base_final/
+
+# Inventario interno con ejemplos de valores
+/Reportes/Exploracion/inventario_variables.csv
+
+# Sesión, preferencias y credenciales locales de R
+.Rproj.user/
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+.Renviron
+.httr-oauth
+
+# Temporales de documentos
+*_cache/
+*.knit.md
+*.utf8.md
