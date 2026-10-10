@@ -1,20 +1,22 @@
-install.packages(c("here", "data.table"))
+source("Codigos/00_setup.R")
+
+#install.packages(c("here", "data.table"))
 
 library(here)
 library(data.table)
 
 RUTA_BASE <- getwd()
 
-RUTA_HOMOLOG <- file.path(RUTA_BASE,"homologacion_variables.csv")
+RUTA_HOMOLOG <- file.path(CFG$rutas$tablas_apoyo, "homologacion_variables.csv")
 
-RUTA_RAW_S11 <- file.path(RUTA_BASE)
-RUTA_SAL_S11 <- file.path(RUTA_BASE,"calculo")
+RUTA_RAW_S11 <- CFG$rutas$raw_saber11
+RUTA_SAL_S11 <- CFG$rutas$interim_saber11
 
-RUTA_RAW_PRO <- file.path(RUTA_BASE)
-RUTA_SAL_PRO <- file.path(RUTA_BASE,"calculo")
+RUTA_RAW_PRO <- CFG$rutas$raw_saberpro
+RUTA_SAL_PRO <- CFG$rutas$interim_saberpro
 
-RUTA_SALIDA_S11 <- file.path(RUTA_BASE,"processed")
-RUTA_SALIDA_PRO <- file.path(RUTA_BASE,"processed")
+RUTA_SALIDA_S11 <- CFG$rutas$renombrados_saber11
+RUTA_SALIDA_PRO <- CFG$rutas$renombrados_saberpro
 
 dir.create(RUTA_SALIDA_S11, recursive = TRUE, showWarnings = FALSE)
 dir.create(RUTA_SALIDA_PRO, recursive = TRUE, showWarnings = FALSE)
@@ -507,7 +509,7 @@ if (length(log_filas) > 0) {
   cat("============================================================\n")
   print(log_final)
   
-  ruta_log <- here("data", "log_homologacion_variables.csv")
+  ruta_log <- file.path(CFG$rutas$reportes_limpieza, "log_homologacion_variables.csv")
   
   fwrite(
     log_final,

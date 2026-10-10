@@ -1,21 +1,23 @@
-install.packages(c("here", "data.table"))
+source("Codigos/00_setup.R")
+
+#install.packages(c("here", "data.table"))
 
 library(here)
 library(data.table)
 
 RUTA_BASE <- getwd()
 
-RUTA_S11 <- file.path(RUTA_BASE,"processed")
-RUTA_PRO <- file.path(RUTA_BASE,"processed")
+RUTA_S11 <- CFG$rutas$renombrados_saber11
+RUTA_PRO <- CFG$rutas$renombrados_saberpro
 
-RUTA_CLEAN_S11 <- file.path(RUTA_BASE, "clean")
-RUTA_CLEAN_PRO <- file.path(RUTA_BASE, "clean")
+RUTA_CLEAN_S11 <- CFG$rutas$limpios_saber11
+RUTA_CLEAN_PRO <- CFG$rutas$limpios_saberpro
 
 dir.create(RUTA_CLEAN_S11, recursive = TRUE, showWarnings = FALSE)
 dir.create(RUTA_CLEAN_PRO, recursive = TRUE, showWarnings = FALSE)
 
-RUTA_RANGOS  <- file.path(RUTA_BASE,"rangos_validos.csv")
-RUTA_HOMOLOG <- file.path(RUTA_BASE, "homologacion_variables.csv")
+RUTA_RANGOS <- file.path(CFG$rutas$tablas_apoyo, "rangos_validos.csv")
+RUTA_HOMOLOG <- file.path(CFG$rutas$tablas_apoyo, "homologacion_variables.csv")
 
 
 

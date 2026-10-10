@@ -1,7 +1,5 @@
 
-
-
-source("R/00_setup.R")
+source("Codigos/00_setup.R")
 
 if (!requireNamespace("data.table", quietly = TRUE)) {
   stop("Falta instalar el paquete 'data.table'.")
@@ -26,20 +24,20 @@ if (length(list.files(pattern = "\\.Rproj$")) == 0L) {
   )
 }
 
-if (!dir.exists(CFG$rutas$docs)) {
-  dir.create(CFG$rutas$docs, recursive = TRUE, showWarnings = FALSE)
+if (!dir.exists(CFG$rutas$reportes_diagnostico)) {
+  dir.create(CFG$rutas$reportes_diagnostico, recursive = TRUE, showWarnings = FALSE)
 }
 
-if (!dir.exists(CFG$rutas$docs)) {
+if (!dir.exists(CFG$rutas$reportes_diagnostico)) {
   stop(
     "No existe ni se pudo crear la carpeta de salida: ",
-    CFG$rutas$docs,
+    CFG$rutas$reportes_diagnostico,
     ". Revisa el bloque `rutas` de config/config.yml."
   )
 }
 
 cat("Los productos se guardaran en:",
-    normalizePath(CFG$rutas$docs, mustWork = FALSE), "\n\n")
+    normalizePath(CFG$rutas$reportes_diagnostico, mustWork = FALSE), "\n\n")
 
 
 
@@ -205,14 +203,14 @@ guardar_productos <- function() {
   if (length(salida) > 0L) {
     writeLines(
       salida,
-      file.path(CFG$rutas$docs, "diagnostico_cruces.txt")
+      file.path(CFG$rutas$reportes_diagnostico, "diagnostico_cruces.txt")
     )
   }
 
   if (length(resumen_archivos) > 0L) {
     fwrite(
       rbindlist(resumen_archivos, fill = TRUE),
-      file.path(CFG$rutas$docs, "diagnostico_cruces_resumen.csv"),
+      file.path(CFG$rutas$reportes_diagnostico, "diagnostico_cruces_resumen.csv"),
       bom = TRUE
     )
   }
@@ -220,7 +218,7 @@ guardar_productos <- function() {
   if (length(resumen_cardinalidad) > 0L) {
     fwrite(
       rbindlist(resumen_cardinalidad, fill = TRUE),
-      file.path(CFG$rutas$docs, "diagnostico_cruces_cardinalidad.csv"),
+      file.path(CFG$rutas$reportes_diagnostico, "diagnostico_cruces_cardinalidad.csv"),
       bom = TRUE
     )
   }
@@ -228,7 +226,7 @@ guardar_productos <- function() {
   if (length(resumen_periodos) > 0L) {
     fwrite(
       rbindlist(resumen_periodos, fill = TRUE),
-      file.path(CFG$rutas$docs, "diagnostico_cruces_periodos.csv"),
+      file.path(CFG$rutas$reportes_diagnostico, "diagnostico_cruces_periodos.csv"),
       bom = TRUE
     )
   }
@@ -992,7 +990,7 @@ cat("--- PRODUCTOS GENERADOS ---\n")
 
 for (p in productos) {
 
-  ruta <- file.path(CFG$rutas$docs, p)
+  ruta <- file.path(CFG$rutas$reportes_diagnostico, p)
 
   if (file.exists(ruta)) {
     cat("OK      ", normalizePath(ruta), "\n")
@@ -1004,5 +1002,5 @@ for (p in productos) {
 
 log_msg(
   "Diagnostico de cruces terminado. Revisa ",
-  normalizePath(CFG$rutas$docs, mustWork = FALSE)
+  normalizePath(CFG$rutas$reportes_diagnostico, mustWork = FALSE)
 )

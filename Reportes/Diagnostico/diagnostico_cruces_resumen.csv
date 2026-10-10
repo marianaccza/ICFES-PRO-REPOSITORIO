@@ -1,0 +1,2 @@
+﻿archivo,n_filas,n_columnas,n_ids_s11_unicos,n_ids_pro_unicos,n_pares_s11_pro_unicos,n_duplicados_exactos,n_faltantes_id_s11,n_faltantes_id_pro,n_ids_s11_con_multiples_pro,n_ids_pro_con_multiples_s11,n_ids_s11_con_multiples_periodos,n_ids_pro_con_multiples_periodos,n_periodos_s11_invalidos,n_periodos_pro_invalidos,n_relaciones_temporales_validas,n_relaciones_elegibles_proyecto
+Cruce Examen Saber 11 - Examen Saber Pro.txt,2824722,4,2824722,2824722,2824722,0,0,0,0,0,0,0,0,0,2821721,800618

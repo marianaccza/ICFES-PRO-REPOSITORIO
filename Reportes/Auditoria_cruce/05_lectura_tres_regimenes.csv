@@ -1,0 +1,4 @@
+﻿"regimen";"referencia";"denominador_observado";"emparejados_finales";"tasa_aparente_pct";"interpretacion"
+"truncamiento_por_la_izquierda";"Saber Pro 2014-2016";483063;2596;0,537;"Los examinados de Saber Pro de 2014-2016 pudieron haber presentado Saber 11 antes de 2014. Que muchos no puedan emparejarse es esperado y no implica necesariamente una falla del cruce."
+"zona_de_observacion_plena";"Cohortes Saber 11 anteriores a 2021";3861346;649313;16,816;"Es la zona donde ambas mediciones tienen mayor probabilidad de caer dentro de la ventana disponible. Aquí la tasa de vinculación es la más útil para evaluar el desempeño del procedimiento."
+"censura_por_la_derecha";"Cohortes Saber 11 2021 en adelante";2702085;1125;0,042;"Las cohortes Saber 11 recientes todavía pueden no haber alcanzado Saber Pro. Una menor tasa de vinculación es parcialmente estructural."

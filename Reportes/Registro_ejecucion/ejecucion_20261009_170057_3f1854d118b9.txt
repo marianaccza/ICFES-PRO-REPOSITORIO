@@ -1,0 +1,7 @@
+CODIGO MAAESTRO - INTEGRACION ICFES
+Inicio: 2026-10-09 17:00:57 
+Carpeta del proyecto: C:/Users/Mariana/Documents/ICFES-PRO-REPOSITORIO 
+Registro: Reportes/Registro_ejecucion\ejecucion_20261009_170057_3f1854d118b9.txt 
+
+EJECUCION DETENIDA: Comenta o elimina install.packages en Codigos/1-EXPLORAR ARCHIVOS.R (lineas 1). Conserva las llamadas library. 
+Consulta el registro: Reportes/Registro_ejecucion\ejecucion_20261009_170057_3f1854d118b9.txt 

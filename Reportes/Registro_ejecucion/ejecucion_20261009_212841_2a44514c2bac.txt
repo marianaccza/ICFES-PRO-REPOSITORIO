@@ -1,0 +1,18 @@
+CODIGO MAAESTRO - INTEGRACION ICFES
+Inicio: 2026-10-09 21:28:41 
+Carpeta del proyecto: C:/Users/Mariana/Documents/ICFES-PRO-REPOSITORIO 
+Registro: Reportes/Registro_ejecucion\ejecucion_20261009_212841_2a44514c2bac.txt 
+
+------------------------------------------------------------
+Paso 1 de 10 - Codigos/00_setup.R 
+[2026-10-09 21:28:41] [INFO] Configuracion cargada correctamente. 
+[2026-10-09 21:28:41] [INFO] Directorio del proyecto: C:/Users/Mariana/Documents/ICFES-PRO-REPOSITORIO 
+Paso completado en 0.01 segundos.
+
+------------------------------------------------------------
+Paso 2 de 10 - Codigos/1-EXPLORAR ARCHIVOS.R 
+[2026-10-09 21:28:41] [INFO] Configuracion cargada correctamente. 
+[2026-10-09 21:28:41] [INFO] Directorio del proyecto: C:/Users/Mariana/Documents/ICFES-PRO-REPOSITORIO 
+[2026-10-09 21:28:41] [INFO] Archivos delimitados detectados: 36 
+[2026-10-09 21:28:41] [INFO] Inspeccionando Examen_Saber_11_20141.txt 
+[2026-10-09 21:28:42] [INFO] Inspeccionando Examen_Saber_11_20142.txt 

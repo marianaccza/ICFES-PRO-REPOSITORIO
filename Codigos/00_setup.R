@@ -37,15 +37,7 @@ CFG <- yaml::read_yaml("config.yml")
 
 
 
-carpetas_crear <- c(
-  CFG$rutas$docs,
-  CFG$rutas$interim_saber11,
-  CFG$rutas$interim_saberpro,
-  CFG$rutas$interim_cruces,
-  CFG$rutas$processed,
-  CFG$rutas$output,
-  CFG$rutas$logs
-)
+carpetas_crear <- unique(unlist(CFG$rutas, use.names = FALSE))
 
 for (carpeta in carpetas_crear) {
   if (!dir.exists(carpeta)) {

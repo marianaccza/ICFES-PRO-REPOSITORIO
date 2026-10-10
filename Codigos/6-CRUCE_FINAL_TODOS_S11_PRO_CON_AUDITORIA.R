@@ -1,50 +1,23 @@
-# =============================================================================
-# 6-CRUCE_FINAL_TODOS_S11_PRO.R
-# Integración longitudinal completa Saber 11 -> Saber Pro
-#
-# REGLAS DEL PROYECTO
-#   1) Lee TODOS los archivos disponibles en:
-#        data/clean icfes
-#        data/clean pro
-#   2) Usa como puente:
-#        data/raw/cruces/Cruce Examen Saber 11 - Examen Saber Pro
-#   3) Saber Pro debe ser ESTRICTAMENTE posterior a Saber 11.
-#   4) Presentaciones múltiples:
-#        - conservar el Saber 11 MÁS RECIENTE de cada estudiante;
-#        - conservar el PRIMER Saber Pro posterior a ese Saber 11.
-#   5) La base final debe tener UN SOLO REGISTRO POR ESTUDIANTE.
-#   6) No usa rutas absolutas del computador.
-#   7) Procesa los microdatos archivo por archivo para reducir uso de memoria.
-#
-# SALIDAS
-#   output/base_final.csv
-#   docs/reporte_cruce_final.csv
-#   docs/reporte_archivos_cruce_final.csv
-#   docs/auditoria_cruce/ (reporte completo de validación)
-# =============================================================================
+source("Codigos/00_setup.R")
+
 
 suppressPackageStartupMessages({
   library(data.table)
 })
 
-RUTA_BASE <- getwd()
-CARPETA_S11    <- file.path(RUTA_BASE, "clean")
-CARPETA_PRO    <- file.path(RUTA_BASE, "clean")
-CARPETA_CRUCES <-file.path(RUTA_BASE)
-
-CARPETA_OUTPUT <- file.path(RUTA_BASE, "bases")
-CARPETA_DOCS   <- file.path(RUTA_BASE, "bases")
+CARPETA_S11 <- CFG$rutas$limpios_saber11
+CARPETA_PRO <- CFG$rutas$limpios_saberpro
+CARPETA_CRUCES <- CFG$rutas$raw_cruces
+CARPETA_OUTPUT <- CFG$rutas$output
+CARPETA_DOCS <- CFG$rutas$reportes_cruce
+CARPETA_AUDITORIA <- CFG$rutas$auditoria
 
 RUTA_SALIDA <- file.path(CARPETA_OUTPUT, "base_final.csv")
 RUTA_REPORTE <- file.path(CARPETA_DOCS, "reporte_cruce_final.csv")
 RUTA_REPORTE_ARCHIVOS <- file.path(CARPETA_DOCS, "reporte_archivos_cruce_final.csv")
 
-# Configuraciones usadas para la auditoría final.
-RUTA_HOMOLOG <- file.path(RUTA_BASE,"homologacion_variables.csv")
-RUTA_HOMOLOG <- file.path(RUTA_BASE,"rangos_validos.csv")
-
-# Carpeta automática del reporte de validación exigido por el profesor.
-CARPETA_AUDITORIA <- file.path(CARPETA_DOCS, "auditoria_cruce")
+RUTA_HOMOLOG <- file.path(CFG$rutas$tablas_apoyo, "homologacion_variables.csv")
+RUTA_RANGOS <- file.path(CFG$rutas$tablas_apoyo, "rangos_validos.csv")
 
 RUTA_RESUMEN_BASE       <- file.path(CARPETA_AUDITORIA, "01_resumen_base_final.csv")
 RUTA_MATRIZ_LONG        <- file.path(CARPETA_AUDITORIA, "02_matriz_cobertura_cohortes_long.csv")
@@ -61,10 +34,7 @@ dir.create(CARPETA_OUTPUT, recursive = TRUE, showWarnings = FALSE)
 dir.create(CARPETA_DOCS, recursive = TRUE, showWarnings = FALSE)
 dir.create(CARPETA_AUDITORIA, recursive = TRUE, showWarnings = FALSE)
 
-# =============================================================================
-# 3. Nombres actuales de las llaves
-# =============================================================================
-# En los archivos homologados de Saber 11 y Saber Pro:
+
 LLAVE_S11_ORIG   <- "estu_consecutivo"
 PERIODO_S11_ORIG <- "periodo"
 
@@ -80,9 +50,7 @@ PERIODO_PRO <- "periodo_pro"
 
 ID_PERSONA <- "id_estudiante_cruce"
 
-# =============================================================================
-# 4. Utilidades de archivos
-# =============================================================================
+
 detectar_separador <- function(ruta) {
   primera <- readLines(
     ruta,
@@ -90,9 +58,9 @@ detectar_separador <- function(ruta) {
     warn = FALSE,
     encoding = "UTF-8"
   )
-
+  
   candidatos <- c(",", ";", "\t", "|")
-
+  
   conteos <- vapply(
     candidatos,
     function(s) {
@@ -101,17 +69,17 @@ detectar_separador <- function(ruta) {
     },
     integer(1)
   )
-
+  
   if (max(conteos) == 0L) {
     stop("No se pudo detectar el separador de: ", basename(ruta))
   }
-
+  
   candidatos[which.max(conteos)]
 }
 
 leer_tabla <- function(ruta) {
   sep <- detectar_separador(ruta)
-
+  
   dt <- fread(
     ruta,
     sep = sep,
@@ -120,7 +88,7 @@ leer_tabla <- function(ruta) {
     na.strings = c("", "NA"),
     showProgress = FALSE
   )
-
+  
   setnames(dt, trimws(names(dt)))
   dt
 }
@@ -132,7 +100,7 @@ buscar_archivo_cruce <- function() {
     recursive = FALSE,
     ignore.case = TRUE
   )
-
+  
   encontrados <- archivos[
     grepl(
       "^Cruce Examen Saber 11 - Examen Saber Pro(\\.|$)",
@@ -140,20 +108,21 @@ buscar_archivo_cruce <- function() {
       ignore.case = TRUE
     )
   ]
-
+  
   if (length(encontrados) == 0L) {
     stop(
-      "No se encontró Cruce Examen Saber 11 - Examen Saber Pro en data/raw/cruces."
+      "No se encontró Cruce Examen Saber 11 - Examen Saber Pro en: ",
+      CARPETA_CRUCES
     )
   }
-
+  
   if (length(encontrados) > 1L) {
     stop(
       "Se encontró más de un archivo de cruces con ese nombre:\n- ",
       paste(basename(encontrados), collapse = "\n- ")
     )
   }
-
+  
   encontrados[1]
 }
 
@@ -161,14 +130,14 @@ listar_microdatos <- function(carpeta, tipo) {
   if (!dir.exists(carpeta)) {
     stop("No existe la carpeta de ", tipo, ": ", carpeta)
   }
-
+  
   archivos <- list.files(
     carpeta,
     full.names = TRUE,
     recursive = FALSE,
     ignore.case = TRUE
   )
-
+  
   if (tipo == "Saber 11") {
     archivos <- archivos[
       grepl("^Examen_Saber_11_[0-9]", basename(archivos), ignore.case = TRUE)
@@ -182,17 +151,17 @@ listar_microdatos <- function(carpeta, tipo) {
       )
     ]
   }
-
+  
   if (length(archivos) == 0L) {
     stop("No se encontraron archivos de ", tipo, " en: ", carpeta)
   }
-
+  
   sort(archivos)
 }
 
 requerir_columnas <- function(dt, requeridas, nombre_tabla) {
   faltan <- setdiff(requeridas, names(dt))
-
+  
   if (length(faltan) > 0L) {
     stop(
       "Faltan en ", nombre_tabla, ": ",
@@ -208,15 +177,7 @@ normalizar_llave <- function(x) {
   x
 }
 
-# =============================================================================
-# 5. Funciones de periodo
-# =============================================================================
-# Ejemplos:
-# 20141 -> 2014, aplicación 1
-# 20142 -> 2014, aplicación 2
-# 2021  -> 2021, aplicación 0
-#
-# Se usa un índice año*100 + aplicación para garantizar orden temporal.
+
 extraer_anio <- function(x) {
   x <- gsub("[^0-9]", "", as.character(x))
   suppressWarnings(as.integer(substr(x, 1, 4)))
@@ -224,7 +185,7 @@ extraer_anio <- function(x) {
 
 extraer_aplicacion <- function(x) {
   x <- gsub("[^0-9]", "", as.character(x))
-
+  
   ifelse(
     nchar(x) >= 5,
     suppressWarnings(as.integer(substr(x, 5, nchar(x)))),
@@ -238,22 +199,19 @@ indice_periodo <- function(x) {
   anio * 100L + apl
 }
 
-# =============================================================================
-# 6. Nombres EXACTOS de las columnas del archivo de cruces
-# =============================================================================
-# Según la estructura actual de:
-#   data/raw/cruces/Cruce Examen Saber 11 - Examen Saber Pro
-#
-# El archivo puente contiene:
-#   estu_consecutivo_sb11
-#   periodo_sb11
-#   estu_consecutivo_sbpro
-#   periodo_sbpro
-#
-# En los microdatos ya homologados, la llave interna sigue llamándose:
-#   estu_consecutivo
-# y el periodo:
-#   periodo
+# Formato de conteos para mensajes de consola.
+# Se especifican explícitamente los separadores para evitar la advertencia
+# de R cuando big.mark y decimal.mark terminan siendo ambos ".".
+formatear_conteo <- function(x) {
+  format(
+    x,
+    big.mark = ".",
+    decimal.mark = ",",
+    scientific = FALSE,
+    trim = TRUE
+  )
+}
+
 
 COLUMNA_CRUCE_S11     <- "estu_consecutivo_sb11"
 COLUMNA_PERIODO_S11   <- "periodo_sb11"
@@ -262,11 +220,6 @@ COLUMNA_CRUCE_PRO     <- "estu_consecutivo_sbpro"
 COLUMNA_PERIODO_PRO   <- "periodo_sbpro"
 
 
-# =============================================================================
-# 7. Leer y preparar el archivo de cruces
-# =============================================================================
-
-# =============================================================================
 ARCHIVO_CRUCE <- buscar_archivo_cruce()
 
 cat("\n============================================\n")
@@ -318,13 +271,10 @@ cat("  Saber Pro consecutivo:", COLUMNA_CRUCE_PRO, "
 cat("  Saber Pro periodo    :", COLUMNA_PERIODO_PRO, "
 ")
 
-# Conservar los periodos del archivo puente como variables auxiliares.
-# Sirven para auditoría; la consistencia temporal final se verifica
-# con los periodos que vienen en los propios microdatos.
+
 cruces[, periodo_cruce_s11 := trimws(as.character(get(COLUMNA_PERIODO_S11)))]
 cruces[, periodo_cruce_pro := trimws(as.character(get(COLUMNA_PERIODO_PRO)))]
 
-# Crear nombres internos consistentes para las dos llaves de enlace.
 setnames(
   cruces,
   old = c(COLUMNA_CRUCE_S11, COLUMNA_CRUCE_PRO),
@@ -336,11 +286,10 @@ cruces[, (LLAVE_PRO) := normalizar_llave(get(LLAVE_PRO))]
 
 n_cruces_original <- nrow(cruces)
 
-# Solo parejas completas. Para el enlace se necesitan únicamente las dos llaves.
-# Los periodos definitivos se toman de los microdatos Saber 11 y Saber Pro.
+
 cruces <- cruces[
   !is.na(get(LLAVE_S11)) &
-  !is.na(get(LLAVE_PRO)),
+    !is.na(get(LLAVE_PRO)),
   .SD,
   .SDcols = c(LLAVE_S11, LLAVE_PRO)
 ]
@@ -350,26 +299,14 @@ cruces <- unique(
   by = c(LLAVE_S11, LLAVE_PRO)
 )
 
-cat("Filas originales del cruce:", format(n_cruces_original, big.mark = "."), "\n")
-cat("Parejas únicas completas:", format(nrow(cruces), big.mark = "."), "\n")
+cat("Filas originales del cruce:", formatear_conteo(n_cruces_original), "\n")
+cat("Parejas únicas completas:", formatear_conteo(nrow(cruces)), "\n")
 
 if (nrow(cruces) == 0L) {
   stop("El archivo de cruces no contiene parejas completas de llaves.")
 }
 
-# =============================================================================
-# 8. Construir un identificador único de estudiante desde el puente
-# =============================================================================
-# Una persona puede tener varias presentaciones de S11 y/o Pro.
-# Por ello, una sola llave de examen NO siempre representa a la persona.
-#
-# Aquí se identifican los componentes conectados del grafo bipartito:
-#   S11_A -- PRO_X
-#   S11_A -- PRO_Y
-#   S11_B -- PRO_Y
-# pertenecen a la MISMA persona.
-#
-# El algoritmo propaga la menor etiqueta dentro de cada componente.
+
 
 cat("\nConstruyendo identificador único de estudiante desde el puente...\n")
 
@@ -423,32 +360,32 @@ cambios <- TRUE
 
 while (cambios && iter < max_iter) {
   iter <- iter + 1L
-
+  
   # Etiquetas actuales de ambos extremos.
   es <- labels[edges, on = .(nodo = nodo_s11), etiqueta]
   ep <- labels[edges, on = .(nodo = nodo_pro), etiqueta]
-
+  
   minimo_arista <- pmin(es, ep)
-
+  
   cand_s11 <- data.table(nodo = edges$nodo_s11, etiqueta = minimo_arista)
   cand_pro <- data.table(nodo = edges$nodo_pro, etiqueta = minimo_arista)
-
+  
   candidatos <- rbindlist(list(cand_s11, cand_pro))[
     , .(etiqueta_nueva = min(etiqueta)),
     by = nodo
   ]
-
+  
   labels[candidatos, on = "nodo", etiqueta_nueva := i.etiqueta_nueva]
-
+  
   cambios <- labels[etiqueta_nueva < etiqueta, .N] > 0L
-
+  
   labels[
     !is.na(etiqueta_nueva) & etiqueta_nueva < etiqueta,
     etiqueta := etiqueta_nueva
   ]
-
+  
   labels[, etiqueta_nueva := NULL]
-
+  
   cat("  Iteración", iter, "| cambios:", if (cambios) "sí" else "no", "\n")
 }
 
@@ -492,15 +429,13 @@ setnames(mapa_pro_persona, "llave", LLAVE_PRO)
 n_personas_puente <- uniqueN(labels$id_estudiante_cruce)
 
 cat("Estudiantes únicos identificados en el puente:",
-    format(n_personas_puente, big.mark = "."), "\n")
+    formatear_conteo(n_personas_puente), "\n")
 
 # Liberar objetos auxiliares grandes que ya no se necesitan.
 rm(nodos_s11, nodos_pro, nodos, map_s11, map_pro, edges, labels, ids_componentes)
 gc(verbose = FALSE)
 
-# =============================================================================
-# 8. Listar TODOS los microdatos
-# =============================================================================
+
 archivos_s11 <- listar_microdatos(CARPETA_S11, "Saber 11")
 archivos_pro <- listar_microdatos(CARPETA_PRO, "Saber Pro")
 
@@ -513,9 +448,7 @@ cat("\nSaber Pro:\n- ", paste(basename(archivos_pro), collapse = "\n- "), "\n", 
 # Registro de procesamiento por archivo.
 log_archivos <- list()
 
-# =============================================================================
-# 9. Seleccionar el Saber 11 MÁS RECIENTE de cada estudiante
-# =============================================================================
+
 cat("\n============================================\n")
 cat("ETAPA 1: SABER 11 MÁS RECIENTE POR ESTUDIANTE\n")
 cat("============================================\n")
@@ -525,35 +458,34 @@ mejor_s11 <- NULL
 for (ruta in archivos_s11) {
   nombre <- basename(ruta)
   cat("\nProcesando:", nombre, "...")
-
+  
   dt <- leer_tabla(ruta)
-
+  
   requerir_columnas(dt, c(LLAVE_S11_ORIG, PERIODO_S11_ORIG), nombre)
-
-  # Los archivos homologados usan "estu_consecutivo" y "periodo".
-  # Se renombran SOLO dentro de la integración para distinguir S11 de Pro.
+  
+  
   setnames(
     dt,
     old = c(LLAVE_S11_ORIG, PERIODO_S11_ORIG),
     new = c(LLAVE_S11, PERIODO_S11)
   )
-
+  
   dt[, (LLAVE_S11) := normalizar_llave(get(LLAVE_S11))]
-
+  
   n_leidas <- nrow(dt)
-
+  
   # Solo estudiantes que aparecen en el puente.
   dt <- mapa_s11_persona[
     dt,
     on = LLAVE_S11,
     nomatch = 0
   ]
-
+  
   n_en_puente <- nrow(dt)
-
+  
   if (n_en_puente == 0L) {
     cat(" 0 coincidencias con el puente")
-
+    
     log_archivos[[length(log_archivos) + 1L]] <- data.table(
       prueba = "SABER11",
       archivo = nombre,
@@ -561,30 +493,27 @@ for (ruta in archivos_s11) {
       filas_en_puente = 0L,
       filas_candidatas_validas = 0L
     )
-
+    
     rm(dt)
     gc(verbose = FALSE)
     next
   }
-
+  
   dt[, periodo_s11_num := indice_periodo(get(PERIODO_S11))]
-
-  # Sin periodo no se puede controlar la secuencia temporal.
+  
   dt <- dt[!is.na(periodo_s11_num)]
-
-  # Dentro del mismo archivo, conservar la presentación más reciente por estudiante.
+  
   setorderv(
     dt,
     c(ID_PERSONA, "periodo_s11_num", LLAVE_S11),
     c(1L, -1L, -1L),
     na.last = TRUE
   )
-
+  
   dt <- unique(dt, by = ID_PERSONA)
-
+  
   n_candidatas <- nrow(dt)
-
-  # Mantener en memoria únicamente la presentación Saber 11 más reciente hallada hasta ahora.
+  
   if (is.null(mejor_s11)) {
     mejor_s11 <- dt
   } else {
@@ -593,23 +522,23 @@ for (ruta in archivos_s11) {
       use.names = TRUE,
       fill = TRUE
     )
-
+    
     setorderv(
       mejor_s11,
       c(ID_PERSONA, "periodo_s11_num", LLAVE_S11),
       c(1L, -1L, -1L),
       na.last = TRUE
     )
-
+    
     mejor_s11 <- unique(mejor_s11, by = ID_PERSONA)
   }
-
+  
   cat(
-    " ", format(n_leidas, big.mark = "."), " leídas |",
-    format(n_en_puente, big.mark = "."), " en puente |",
-    format(n_candidatas, big.mark = "."), " candidatas"
+    " ", formatear_conteo(n_leidas), " leídas |",
+    formatear_conteo(n_en_puente), " en puente |",
+    formatear_conteo(n_candidatas), " candidatas"
   )
-
+  
   log_archivos[[length(log_archivos) + 1L]] <- data.table(
     prueba = "SABER11",
     archivo = nombre,
@@ -617,7 +546,7 @@ for (ruta in archivos_s11) {
     filas_en_puente = n_en_puente,
     filas_candidatas_validas = n_candidatas
   )
-
+  
   rm(dt)
   gc(verbose = FALSE)
 }
@@ -627,16 +556,14 @@ if (is.null(mejor_s11) || nrow(mejor_s11) == 0L) {
 }
 
 cat("\n\nEstudiantes con Saber 11 seleccionado:",
-    format(nrow(mejor_s11), big.mark = "."), "\n")
+    formatear_conteo(nrow(mejor_s11)), "\n")
 
 # Verificación de unicidad S11.
 if (anyDuplicated(mejor_s11[[ID_PERSONA]]) > 0L) {
   stop("Error interno: quedaron estudiantes duplicados después de seleccionar Saber 11.")
 }
 
-# =============================================================================
-# 10. Seleccionar el PRIMER Saber Pro posterior al Saber 11 elegido
-# =============================================================================
+
 cat("\n============================================\n")
 cat("ETAPA 2: PRIMER SABER PRO POSTERIOR\n")
 cat("============================================\n")
@@ -655,35 +582,34 @@ n_pro_sin_periodo <- 0L
 for (ruta in archivos_pro) {
   nombre <- basename(ruta)
   cat("\nProcesando:", nombre, "...")
-
+  
   dt <- leer_tabla(ruta)
-
+  
   requerir_columnas(dt, c(LLAVE_PRO_ORIG, PERIODO_PRO_ORIG), nombre)
-
-  # Los archivos homologados usan "estu_consecutivo" y "periodo".
-  # Se renombran SOLO dentro de la integración para distinguir S11 de Pro.
+  
+  
   setnames(
     dt,
     old = c(LLAVE_PRO_ORIG, PERIODO_PRO_ORIG),
     new = c(LLAVE_PRO, PERIODO_PRO)
   )
-
+  
   dt[, (LLAVE_PRO) := normalizar_llave(get(LLAVE_PRO))]
-
+  
   n_leidas <- nrow(dt)
-
+  
   # Vincular la presentación Pro con la persona identificada por el puente.
   dt <- mapa_pro_persona[
     dt,
     on = LLAVE_PRO,
     nomatch = 0
   ]
-
+  
   n_en_puente <- nrow(dt)
-
+  
   if (n_en_puente == 0L) {
     cat(" 0 coincidencias con el puente")
-
+    
     log_archivos[[length(log_archivos) + 1L]] <- data.table(
       prueba = "SABERPRO",
       archivo = nombre,
@@ -691,40 +617,39 @@ for (ruta in archivos_pro) {
       filas_en_puente = 0L,
       filas_candidatas_validas = 0L
     )
-
+    
     rm(dt)
     gc(verbose = FALSE)
     next
   }
-
+  
   dt[, periodo_pro_num := indice_periodo(get(PERIODO_PRO))]
-
+  
   n_sin_periodo_arch <- dt[is.na(periodo_pro_num), .N]
   n_pro_sin_periodo <- n_pro_sin_periodo + n_sin_periodo_arch
-
+  
   dt <- dt[!is.na(periodo_pro_num)]
-
-  # Solo estudiantes para los cuales efectivamente encontramos Saber 11.
+  
   dt <- periodos_s11[
     dt,
     on = ID_PERSONA,
     nomatch = 0
   ]
-
+  
   n_antes_temporal <- nrow(dt)
-
+  
   # REGLA CENTRAL: Pro estrictamente posterior a S11.
   dt <- dt[periodo_pro_num > periodo_s11_num]
-
+  
   n_desc_arch <- n_antes_temporal - nrow(dt)
   n_pro_descartados_temporal <- n_pro_descartados_temporal + n_desc_arch
-
+  
   if (nrow(dt) == 0L) {
     cat(
-      " ", format(n_leidas, big.mark = "."), " leídas |",
-      format(n_en_puente, big.mark = "."), " en puente | 0 válidas temporalmente"
+      " ", formatear_conteo(n_leidas), " leídas |",
+      formatear_conteo(n_en_puente), " en puente | 0 válidas temporalmente"
     )
-
+    
     log_archivos[[length(log_archivos) + 1L]] <- data.table(
       prueba = "SABERPRO",
       archivo = nombre,
@@ -732,23 +657,22 @@ for (ruta in archivos_pro) {
       filas_en_puente = n_en_puente,
       filas_candidatas_validas = 0L
     )
-
+    
     rm(dt)
     gc(verbose = FALSE)
     next
   }
-
-  # Una presentación Pro candidata por estudiante dentro de este archivo.
+  
   setorderv(
     dt,
     c(ID_PERSONA, "periodo_pro_num", LLAVE_PRO),
     c(1L, 1L, 1L),
     na.last = TRUE
   )
-
+  
   dt <- unique(dt, by = ID_PERSONA)
   n_candidatas <- nrow(dt)
-
+  
   # Mantener únicamente el primer Pro posterior encontrado hasta el momento.
   if (is.null(mejor_pro)) {
     mejor_pro <- dt
@@ -758,23 +682,23 @@ for (ruta in archivos_pro) {
       use.names = TRUE,
       fill = TRUE
     )
-
+    
     setorderv(
       mejor_pro,
       c(ID_PERSONA, "periodo_pro_num", LLAVE_PRO),
       c(1L, 1L, 1L),
       na.last = TRUE
     )
-
+    
     mejor_pro <- unique(mejor_pro, by = ID_PERSONA)
   }
-
+  
   cat(
-    " ", format(n_leidas, big.mark = "."), " leídas |",
-    format(n_en_puente, big.mark = "."), " en puente |",
-    format(n_candidatas, big.mark = "."), " Pro posteriores candidatos"
+    " ", formatear_conteo(n_leidas), " leídas |",
+    formatear_conteo(n_en_puente), " en puente |",
+    formatear_conteo(n_candidatas), " Pro posteriores candidatos"
   )
-
+  
   log_archivos[[length(log_archivos) + 1L]] <- data.table(
     prueba = "SABERPRO",
     archivo = nombre,
@@ -782,7 +706,7 @@ for (ruta in archivos_pro) {
     filas_en_puente = n_en_puente,
     filas_candidatas_validas = n_candidatas
   )
-
+  
   rm(dt)
   gc(verbose = FALSE)
 }
@@ -792,35 +716,28 @@ if (is.null(mejor_pro) || nrow(mejor_pro) == 0L) {
 }
 
 cat("\n\nEstudiantes con Saber Pro posterior seleccionado:",
-    format(nrow(mejor_pro), big.mark = "."), "\n")
+    formatear_conteo(nrow(mejor_pro)), "\n")
 
 if (anyDuplicated(mejor_pro[[ID_PERSONA]]) > 0L) {
   stop("Error interno: quedaron estudiantes duplicados después de seleccionar Saber Pro.")
 }
 
-# periodo_s11_num estaba en mejor_pro solo como variable auxiliar del filtro.
 if ("periodo_s11_num" %in% names(mejor_pro)) {
   mejor_pro[, periodo_s11_num := NULL]
 }
 
-# =============================================================================
-# 11. Preparar columnas repetidas y construir la base final
-# =============================================================================
-# La mayoría de variables ya tienen sufijo _S11 o _Pro.
-# Si existe algún nombre común (por ejemplo periodo_origen), se distingue
-# automáticamente para evitar que una columna sobrescriba a la otra.
+
 comunes <- intersect(names(mejor_s11), names(mejor_pro))
 comunes <- setdiff(comunes, ID_PERSONA)
 
 if (length(comunes) > 0L) {
   nuevos_s11 <- paste0(comunes, "_S11")
   nuevos_pro <- paste0(comunes, "_Pro")
-
+  
   setnames(mejor_s11, comunes, nuevos_s11)
   setnames(mejor_pro, comunes, nuevos_pro)
 }
 
-# Recuperar los nombres de auxiliares si fueron renombrados por coincidencia.
 aux_s11 <- if ("periodo_s11_num_S11" %in% names(mejor_s11)) {
   "periodo_s11_num_S11"
 } else {
@@ -844,31 +761,24 @@ base_final <- merge(
   sort = FALSE
 )
 
-# =============================================================================
-# 12. Variables derivadas de rezago
-# =============================================================================
-# Aseguramos nuevamente los periodos desde las variables finales originales.
-# Las llaves de periodo S11 y Pro tienen nombres distintos, por lo que no chocan.
+
 base_final[, periodo_s11_control := indice_periodo(get(PERIODO_S11))]
 base_final[, periodo_pro_control := indice_periodo(get(PERIODO_PRO))]
 
 base_final[, rezago_anios :=
-  extraer_anio(get(PERIODO_PRO)) - extraer_anio(get(PERIODO_S11) > 1)
+             extraer_anio(get(PERIODO_PRO)) - extraer_anio(get(PERIODO_S11))
 ]
 
 base_final[, rezago_periodos_indice :=
-  periodo_pro_control - periodo_s11_control
+             periodo_pro_control - periodo_s11_control
 ]
 
-# Marcación, NO eliminación, de rezagos que merecen revisión.
-# El documento del proyecto pide justificarlos; no impone eliminarlos.
+
 base_final[, rezago_implausible :=
-  !is.na(rezago_anios) & (rezago_anios < 3 | rezago_anios > 12)
+             !is.na(rezago_anios) & (rezago_anios < 3 | rezago_anios > 12)
 ]
 
-# =============================================================================
-# 13. CONTROLES FINALES OBLIGATORIOS
-# =============================================================================
+
 cat("\n============================================\n")
 cat("CONTROLES FINALES\n")
 cat("============================================\n")
@@ -876,8 +786,8 @@ cat("============================================\n")
 # 13.1 Consistencia temporal: CERO invertidos o iguales.
 n_temporal_invalido <- base_final[
   is.na(periodo_s11_control) |
-  is.na(periodo_pro_control) |
-  periodo_pro_control <= periodo_s11_control,
+    is.na(periodo_pro_control) |
+    periodo_pro_control <= periodo_s11_control,
   .N
 ]
 
@@ -913,12 +823,10 @@ if (n_sin_s11 != 0L || n_sin_pro != 0L) {
   stop("CONTROL FALLIDO: existen registros finales sin una de las dos llaves.")
 }
 
-# 13.4 Comprobación de las reglas de selección de presentaciones.
-# Cada componente/persona ya quedó reducido a una fila.
+
 cat("Un registro por estudiante: OK\n")
 cat("Saber Pro estrictamente posterior a Saber 11: OK\n")
 
-# Quitar variables técnicas de control que no hacen falta en la base entregable.
 columnas_tecnicas <- intersect(
   c(
     aux_s11,
@@ -936,9 +844,7 @@ if (length(columnas_tecnicas) > 0L) {
 # Ordenar por estudiante para reproducibilidad.
 setorderv(base_final, ID_PERSONA)
 
-# =============================================================================
-# 14. Reportes de calidad
-# =============================================================================
+
 resumen <- data.table(
   indicador = c(
     "filas_originales_archivo_cruces",
@@ -976,38 +882,17 @@ resumen <- data.table(
 
 reporte_archivos <- rbindlist(log_archivos, use.names = TRUE, fill = TRUE)
 
-# =============================================================================
-# 15. AUDITORÍA COMPLETA DE LA BASE FINAL
-# =============================================================================
-# Esta sección genera automáticamente los controles mínimos de la Fase 5:
-#   - tamaño de la base;
-#   - matriz de cobertura S11 x Pro;
-#   - tasas de vinculación por cohorte;
-#   - lectura de los tres regímenes de la ventana;
-#   - distribución del rezago;
-#   - unicidad y consistencia temporal;
-#   - faltantes distinguiendo "no preguntado" de "no respondido";
-#   - verificación de rangos contra config/rangos_validos.csv.
-#
-# NOTA:
-# Para la tasa sobre la cohorte fuente, el denominador disponible en el flujo
-# son los REGISTROS S11 leídos por año. También se reporta una segunda tasa
-# condicionada a los registros S11 que aparecen en el archivo puente.
-# =============================================================================
+
 
 cat("\n============================================\n")
 cat("AUDITORÍA FINAL DE LA BASE\n")
 cat("============================================\n")
 
-# -----------------------------------------------------------------------------
-# 15.1 Año de cada medición
-# -----------------------------------------------------------------------------
+
 anio_s11_final <- extraer_anio(base_final[[PERIODO_S11]])
 anio_pro_final <- extraer_anio(base_final[[PERIODO_PRO]])
 
-# -----------------------------------------------------------------------------
-# 15.2 Número de registros y variables
-# -----------------------------------------------------------------------------
+
 resumen_base <- data.table(
   indicador = c(
     "numero_registros",
@@ -1029,9 +914,7 @@ resumen_base <- data.table(
   )
 )
 
-# -----------------------------------------------------------------------------
-# 15.3 Matriz de cobertura de cohortes
-# -----------------------------------------------------------------------------
+
 matriz_cobertura_long <- data.table(
   anio_s11 = anio_s11_final,
   anio_pro = anio_pro_final
@@ -1056,10 +939,7 @@ if (nrow(matriz_cobertura_long) > 0L) {
   )
 }
 
-# -----------------------------------------------------------------------------
-# 15.4 Tasa de vinculación por cohorte Saber 11
-# -----------------------------------------------------------------------------
-# Extraer año del nombre del archivo para obtener el universo leído.
+
 extraer_anio_nombre <- function(x) {
   m <- regmatches(
     x,
@@ -1105,50 +985,48 @@ for (v in c(
 }
 
 tasas_cohorte[, tasa_vinculacion_sobre_fuente_pct :=
-  fifelse(
-    registros_s11_fuente > 0,
-    round(100 * estudiantes_emparejados_final / registros_s11_fuente, 3),
-    NA_real_
-  )
+                fifelse(
+                  registros_s11_fuente > 0,
+                  round(100 * estudiantes_emparejados_final / registros_s11_fuente, 3),
+                  NA_real_
+                )
 ]
 
 tasas_cohorte[, tasa_vinculacion_condicional_puente_pct :=
-  fifelse(
-    registros_s11_en_puente > 0,
-    round(100 * estudiantes_emparejados_final / registros_s11_en_puente, 3),
-    NA_real_
-  )
+                fifelse(
+                  registros_s11_en_puente > 0,
+                  round(100 * estudiantes_emparejados_final / registros_s11_en_puente, 3),
+                  NA_real_
+                )
 ]
 
 # Según el lineamiento del profesor, aproximadamente 2021 en adelante
 # corresponde a censura por la derecha. Las cohortes anteriores se leen
 # dentro de la zona con mayor posibilidad de observación.
 tasas_cohorte[, regimen_ventana :=
-  fifelse(
-    anio_s11 >= 2021,
-    "censura_por_la_derecha",
-    "zona_de_observacion_plena"
-  )
+                fifelse(
+                  anio_s11 >= 2021,
+                  "censura_por_la_derecha",
+                  "zona_de_observacion_plena"
+                )
 ]
 
 tasas_cohorte[, lectura_regimen :=
-  fifelse(
-    regimen_ventana == "censura_por_la_derecha",
-    paste0(
-      "Cohorte reciente: una tasa baja puede ser estructural porque ",
-      "parte de estos estudiantes todavía no ha llegado a Saber Pro ",
-      "dentro de la ventana disponible."
-    ),
-    paste0(
-      "Cohorte dentro de la zona con mayor observación potencial: ",
-      "la tasa es más informativa sobre la capacidad real de vinculación."
-    )
-  )
+                fifelse(
+                  regimen_ventana == "censura_por_la_derecha",
+                  paste0(
+                    "Cohorte reciente: una tasa baja puede ser estructural porque ",
+                    "parte de estos estudiantes todavía no ha llegado a Saber Pro ",
+                    "dentro de la ventana disponible."
+                  ),
+                  paste0(
+                    "Cohorte dentro de la zona con mayor observación potencial: ",
+                    "la tasa es más informativa sobre la capacidad real de vinculación."
+                  )
+                )
 ]
 
-# -----------------------------------------------------------------------------
-# 15.5 Lectura explícita de los TRES regímenes
-# -----------------------------------------------------------------------------
+
 universo_pro <- reporte_archivos_audit[
   prueba == "SABERPRO" & !is.na(anio_archivo),
   .(
@@ -1242,9 +1120,7 @@ lectura_regimenes <- data.table(
   )
 )
 
-# -----------------------------------------------------------------------------
-# 15.6 Distribución del rezago
-# -----------------------------------------------------------------------------
+
 distribucion_rezago <- base_final[
   !is.na(rezago_anios),
   .(
@@ -1292,14 +1168,12 @@ if (length(rezagos_validos) > 0L) {
   )
 }
 
-# -----------------------------------------------------------------------------
-# 15.7 Faltantes: "no preguntado" vs "no respondido"
-# -----------------------------------------------------------------------------
+
 leer_config_auto <- function(ruta) {
   if (!file.exists(ruta)) {
     return(NULL)
   }
-
+  
   cfg <- fread(
     ruta,
     sep = "auto",
@@ -1308,7 +1182,7 @@ leer_config_auto <- function(ruta) {
     strip.white = TRUE,
     showProgress = FALSE
   )
-
+  
   setnames(cfg, trimws(names(cfg)))
   setnames(cfg, sub("^\ufeff", "", names(cfg)))
   cfg
@@ -1328,7 +1202,7 @@ if (
   hom_audit[, prueba := toupper(trimws(prueba))]
   hom_audit[, periodo := trimws(periodo)]
   hom_audit[, nombre_unificado := trimws(nombre_unificado)]
-
+  
   variables_tecnicas_audit <- c(
     ID_PERSONA,
     LLAVE_S11,
@@ -1339,24 +1213,24 @@ if (
     "rezago_periodos_indice",
     "rezago_implausible"
   )
-
+  
   vars_auditar <- setdiff(names(base_final), variables_tecnicas_audit)
-
+  
   faltantes_lista <- vector("list", length(vars_auditar))
-
+  
   for (i in seq_along(vars_auditar)) {
     v <- vars_auditar[i]
-
+    
     esta_s11 <- v %in% hom_audit[
       prueba == "SABER11",
       unique(nombre_unificado)
     ]
-
+    
     esta_pro <- v %in% hom_audit[
       prueba == "SABERPRO",
       unique(nombre_unificado)
     ]
-
+    
     if (esta_s11 && !esta_pro) {
       prueba_v <- "SABER11"
       periodos_v <- as.character(base_final[[PERIODO_S11]])
@@ -1367,27 +1241,27 @@ if (
       prueba_v <- "NO_CLASIFICADA"
       periodos_v <- rep(NA_character_, nrow(base_final))
     }
-
+    
     falt <- es_faltante(base_final[[v]])
-
+    
     if (prueba_v %in% c("SABER11", "SABERPRO")) {
       reglas_periodo <- unique(
         hom_audit[
           prueba == prueba_v &
-          nombre_unificado == v &
-          !is.na(periodo) &
-          periodo != "",
+            nombre_unificado == v &
+            !is.na(periodo) &
+            periodo != "",
           periodo
         ]
       )
-
+      
       anios_v <- substr(periodos_v, 1, 4)
-
+      
       disponible <- (
         periodos_v %in% reglas_periodo |
-        anios_v %in% reglas_periodo
+          anios_v %in% reglas_periodo
       )
-
+      
       n_no_preguntado <- sum(falt & !disponible, na.rm = TRUE)
       n_no_respondido  <- sum(falt & disponible, na.rm = TRUE)
       n_sin_clasificar <- 0L
@@ -1397,7 +1271,7 @@ if (
       n_no_respondido  <- 0L
       n_sin_clasificar <- sum(falt, na.rm = TRUE)
     }
-
+    
     faltantes_lista[[i]] <- data.table(
       variable = v,
       prueba = prueba_v,
@@ -1411,7 +1285,7 @@ if (
       n_faltante_sin_clasificar = n_sin_clasificar
     )
   }
-
+  
   faltantes_variable <- rbindlist(
     faltantes_lista,
     use.names = TRUE,
@@ -1432,7 +1306,7 @@ if (
     pct_no_respondido = NA_real_,
     n_faltante_sin_clasificar = NA_integer_,
     observacion = paste0(
-      "No se pudo clasificar faltantes porque config/homologacion_variables.csv ",
+      "No se pudo clasificar faltantes porque ", RUTA_HOMOLOG, " ",
       "no existe o no tiene las columnas prueba, periodo y nombre_unificado."
     )
   )
@@ -1451,62 +1325,62 @@ detectar_columna <- function(nombres, candidatos) {
 }
 
 if (!is.null(rangos_audit)) {
-
+  
   col_var <- detectar_columna(
     names(rangos_audit),
     c("variable_final", "nombre_final", "variable")
   )
-
+  
   col_min <- detectar_columna(
     names(rangos_audit),
     c("minimo", "min", "mínimo")
   )
-
+  
   col_max <- detectar_columna(
     names(rangos_audit),
     c("maximo", "max", "máximo")
   )
-
+  
   col_per <- detectar_columna(
     names(rangos_audit),
     c("periodo", "anio", "año")
   )
-
+  
   col_prueba <- detectar_columna(
     names(rangos_audit),
     c("prueba", "test")
   )
-
+  
   if (!is.na(col_var) && !is.na(col_min) && !is.na(col_max)) {
-
+    
     rangos_norm <- data.table(
       variable = trimws(rangos_audit[[col_var]]),
       minimo = suppressWarnings(as.numeric(gsub(",", ".", rangos_audit[[col_min]], fixed = TRUE))),
       maximo = suppressWarnings(as.numeric(gsub(",", ".", rangos_audit[[col_max]], fixed = TRUE)))
     )
-
+    
     rangos_norm[, periodo_regla :=
-      if (!is.na(col_per)) trimws(rangos_audit[[col_per]]) else NA_character_
+                  if (!is.na(col_per)) trimws(rangos_audit[[col_per]]) else NA_character_
     ]
-
+    
     rangos_norm[, prueba_regla :=
-      if (!is.na(col_prueba)) toupper(trimws(rangos_audit[[col_prueba]])) else NA_character_
+                  if (!is.na(col_prueba)) toupper(trimws(rangos_audit[[col_prueba]])) else NA_character_
     ]
-
+    
     rangos_norm <- rangos_norm[
       !is.na(variable) & variable != "" &
-      !is.na(minimo) & !is.na(maximo)
+        !is.na(minimo) & !is.na(maximo)
     ]
-
+    
     auditoria_rangos_lista <- list()
-
+    
     variables_rango <- intersect(
       names(base_final),
       unique(rangos_norm$variable)
     )
-
+    
     for (v in variables_rango) {
-
+      
       prueba_v <- if (grepl("_s11$", v, ignore.case = TRUE)) {
         "SABER11"
       } else if (grepl("_pro$", v, ignore.case = TRUE)) {
@@ -1514,7 +1388,7 @@ if (!is.null(rangos_audit)) {
       } else {
         NA_character_
       }
-
+      
       periodos_v <- if (identical(prueba_v, "SABER11")) {
         as.character(base_final[[PERIODO_S11]])
       } else if (identical(prueba_v, "SABERPRO")) {
@@ -1522,48 +1396,48 @@ if (!is.null(rangos_audit)) {
       } else {
         rep(NA_character_, nrow(base_final))
       }
-
+      
       x <- suppressWarnings(
         as.numeric(
           gsub(",", ".", trimws(as.character(base_final[[v]])), fixed = TRUE)
         )
       )
-
+      
       periodos_presentes <- unique(periodos_v[!is.na(periodos_v)])
-
+      
       # Si no se puede asociar a una prueba/periodo, se audita globalmente.
       if (length(periodos_presentes) == 0L) {
         periodos_presentes <- NA_character_
       }
-
+      
       for (p in periodos_presentes) {
-
+        
         idx_p <- if (is.na(p)) {
           rep(TRUE, length(x))
         } else {
           periodos_v == p
         }
-
+        
         reglas_v <- rangos_norm[variable == v]
-
+        
         if (!is.na(prueba_v) && any(!is.na(reglas_v$prueba_regla))) {
           reglas_prueba <- reglas_v[
             is.na(prueba_regla) |
-            prueba_regla == "" |
-            prueba_regla == prueba_v
+              prueba_regla == "" |
+              prueba_regla == prueba_v
           ]
           if (nrow(reglas_prueba) > 0L) reglas_v <- reglas_prueba
         }
-
+        
         regla_elegida <- NULL
-
+        
         if (!is.na(p)) {
           anio_p <- substr(p, 1, 4)
-
+          
           exacta <- reglas_v[periodo_regla == p]
           anual  <- reglas_v[periodo_regla == anio_p]
           global <- reglas_v[is.na(periodo_regla) | periodo_regla == ""]
-
+          
           if (nrow(exacta) > 0L) {
             regla_elegida <- exacta[1]
           } else if (nrow(anual) > 0L) {
@@ -1576,7 +1450,7 @@ if (!is.null(rangos_audit)) {
         } else if (nrow(reglas_v) > 0L) {
           regla_elegida <- reglas_v[1]
         }
-
+        
         if (is.null(regla_elegida) || nrow(regla_elegida) == 0L) {
           auditoria_rangos_lista[[length(auditoria_rangos_lista) + 1L]] <- data.table(
             variable = v,
@@ -1595,7 +1469,7 @@ if (!is.null(rangos_audit)) {
           max_v <- regla_elegida$maximo[1]
           xp <- x[idx_p]
           fuera <- !is.na(xp) & (xp < min_v | xp > max_v)
-
+          
           auditoria_rangos_lista[[length(auditoria_rangos_lista) + 1L]] <- data.table(
             variable = v,
             prueba = prueba_v,
@@ -1611,7 +1485,7 @@ if (!is.null(rangos_audit)) {
         }
       }
     }
-
+    
     if (length(auditoria_rangos_lista) > 0L) {
       auditoria_rangos <- rbindlist(
         auditoria_rangos_lista,
@@ -1634,7 +1508,7 @@ if (!is.null(rangos_audit)) {
         estado = "NINGUNA_VARIABLE_FINAL_COINCIDE_CON_RANGOS"
       )
     }
-
+    
   } else {
     auditoria_rangos <- data.table(
       variable = NA_character_,
@@ -1649,7 +1523,7 @@ if (!is.null(rangos_audit)) {
       estado = "CONFIG_RANGOS_SIN_COLUMNAS_VARIABLE_MINIMO_MAXIMO"
     )
   }
-
+  
 } else {
   auditoria_rangos <- data.table(
     variable = NA_character_,
@@ -1665,9 +1539,7 @@ if (!is.null(rangos_audit)) {
   )
 }
 
-# -----------------------------------------------------------------------------
-# 15.9 Control compacto de unicidad y temporalidad
-# -----------------------------------------------------------------------------
+
 control_unicidad_temporal <- data.table(
   control = c(
     "un_registro_por_estudiante",
@@ -1685,9 +1557,7 @@ control_unicidad_temporal <- data.table(
   )
 )
 
-# -----------------------------------------------------------------------------
-# 15.10 Guardar todos los productos de auditoría
-# -----------------------------------------------------------------------------
+
 fwrite(resumen_base, RUTA_RESUMEN_BASE, sep = ";", dec = ",", bom = TRUE, na = "", quote = TRUE)
 fwrite(matriz_cobertura_long, RUTA_MATRIZ_LONG, sep = ";", dec = ",", bom = TRUE, na = "", quote = TRUE)
 fwrite(matriz_cobertura_wide, RUTA_MATRIZ_WIDE, sep = ";", dec = ",", bom = TRUE, na = "", quote = TRUE)
@@ -1699,7 +1569,7 @@ fwrite(faltantes_variable, RUTA_FALTANTES, sep = ";", dec = ",", bom = TRUE, na 
 fwrite(auditoria_rangos, RUTA_RANGOS_AUDITORIA, sep = ";", dec = ",", bom = TRUE, na = "", quote = TRUE)
 fwrite(control_unicidad_temporal, RUTA_CONTROL_UNICIDAD, sep = ";", dec = ",", bom = TRUE, na = "", quote = TRUE)
 
-cat("Auditoría completa generada en: docs/auditoria_cruce/\n")
+cat("Auditoría completa generada en: ", CARPETA_AUDITORIA, "\n", sep = "")
 cat("  Registros:", nrow(base_final), "\n")
 cat("  Variables:", ncol(base_final), "\n")
 cat("  Duplicados residuales:", n_duplicados_persona, "\n")
@@ -1713,9 +1583,7 @@ n_fuera_final <- auditoria_rangos[
 cat("  Valores fuera de rangos configurados:", n_fuera_final, "\n")
 
 
-# =============================================================================
-# 16. Guardar base final y reportes generales
-# =============================================================================
+
 cat("\nGuardando base final...\n")
 
 # sep=';' y dec=',' permite abrirla correctamente en Excel con configuración
@@ -1750,31 +1618,29 @@ fwrite(
   quote = TRUE
 )
 
-# =============================================================================
-# 17. Resumen en consola
-# =============================================================================
+
 cat("\n============================================\n")
 cat("CRUCE FINAL COMPLETADO\n")
 cat("============================================\n")
-cat("Registros finales:", format(nrow(base_final), big.mark = "."), "\n")
+cat("Registros finales:", formatear_conteo(nrow(base_final)), "\n")
 cat("Orden temporal inválido: 0\n")
 cat("Duplicados por estudiante: 0\n")
 cat("\nRegla utilizada:\n")
 cat("  Saber 11 = presentación más reciente disponible\n")
 cat("  Saber Pro = primera presentación estrictamente posterior\n")
 cat("\nSalida:\n")
-cat("  output/base_final.csv\n")
+cat("  ", RUTA_SALIDA, "\n", sep = "")
 cat("\nReportes:\n")
-cat("  docs/reporte_cruce_final.csv\n")
-cat("  docs/reporte_archivos_cruce_final.csv\n")
-cat("  docs/auditoria_cruce/01_resumen_base_final.csv\n")
-cat("  docs/auditoria_cruce/02_matriz_cobertura_cohortes_long.csv\n")
-cat("  docs/auditoria_cruce/03_matriz_cobertura_cohortes.csv\n")
-cat("  docs/auditoria_cruce/04_tasas_vinculacion_cohorte.csv\n")
-cat("  docs/auditoria_cruce/05_lectura_tres_regimenes.csv\n")
-cat("  docs/auditoria_cruce/06_distribucion_rezago.csv\n")
-cat("  docs/auditoria_cruce/07_resumen_rezago.csv\n")
-cat("  docs/auditoria_cruce/08_faltantes_por_variable.csv\n")
-cat("  docs/auditoria_cruce/09_auditoria_rangos.csv\n")
-cat("  docs/auditoria_cruce/10_control_unicidad_temporal.csv\n")
+cat("  ", RUTA_REPORTE, "\n", sep = "")
+cat("  ", RUTA_REPORTE_ARCHIVOS, "\n", sep = "")
+cat("  ", RUTA_RESUMEN_BASE, "\n", sep = "")
+cat("  ", RUTA_MATRIZ_LONG, "\n", sep = "")
+cat("  ", RUTA_MATRIZ_WIDE, "\n", sep = "")
+cat("  ", RUTA_TASAS_COHORTE, "\n", sep = "")
+cat("  ", RUTA_REGIMENES, "\n", sep = "")
+cat("  ", RUTA_REZAGO, "\n", sep = "")
+cat("  ", RUTA_REZAGO_RESUMEN, "\n", sep = "")
+cat("  ", RUTA_FALTANTES, "\n", sep = "")
+cat("  ", RUTA_RANGOS_AUDITORIA, "\n", sep = "")
+cat("  ", RUTA_CONTROL_UNICIDAD, "\n", sep = "")
 cat("\nNingún archivo fuente fue modificado.\n")

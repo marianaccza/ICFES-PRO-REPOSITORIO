@@ -1,7 +1,7 @@
-install.packages("data.table")
+#install.packages("data.table")
 
 
-source("R/00_setup.R")
+source("Codigos/00_setup.R")
 
 library(data.table)
 
@@ -822,7 +822,7 @@ validar_anios(
 
 
 dir.create(
-  CFG$rutas$docs,
+  CFG$rutas$reportes_exploracion,
   recursive = TRUE,
   showWarnings = FALSE
 )
@@ -830,7 +830,7 @@ dir.create(
 fwrite(
   inventario_archivos,
   file.path(
-    CFG$rutas$docs,
+    CFG$rutas$reportes_exploracion,
     "inventario_archivos.csv"
   ),
   bom = TRUE
@@ -839,7 +839,7 @@ fwrite(
 fwrite(
   inventario_variables,
   file.path(
-    CFG$rutas$docs,
+    CFG$rutas$reportes_exploracion,
     "inventario_variables.csv"
   ),
   bom = TRUE
@@ -848,7 +848,7 @@ fwrite(
 fwrite(
   inventario_variables_publico,
   file.path(
-    CFG$rutas$docs,
+    CFG$rutas$reportes_exploracion,
     "inventario_variables_publico.csv"
   ),
   bom = TRUE
@@ -858,7 +858,7 @@ if (nrow(matriz_presencia) > 0L) {
   fwrite(
     matriz_presencia,
     file.path(
-      CFG$rutas$docs,
+      CFG$rutas$reportes_exploracion,
       "matriz_presencia_variables.csv"
     ),
     bom = TRUE
@@ -869,7 +869,7 @@ if (nrow(perfil_puntajes) > 0L) {
   fwrite(
     perfil_puntajes,
     file.path(
-      CFG$rutas$docs,
+      CFG$rutas$reportes_exploracion,
       "perfil_puntajes_muestra.csv"
     ),
     bom = TRUE

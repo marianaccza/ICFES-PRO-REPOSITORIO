@@ -1,0 +1,57 @@
+
+=========================================================
+ARCHIVO: Cruce Examen Saber 11 - Examen Saber Pro.txt
+=========================================================
+Separador detectado: ;
+Filas: 2,824,722 | Columnas: 4
+El archivo contiene las 4 columnas esperadas y ninguna adicional.
+
+--- PERFIL DE COLUMNAS ---
+                 variable n_no_na pct_na n_distinto unicidad_sobre_no_na n_caracteres                            patron
+                   <char>   <int>  <num>      <int>                <num>       <char>                            <char>
+1:  estu_consecutivo_sb11 2824722      0    2824722                    1        15-18    15-18 caracteres, alfanumerico
+2:           periodo_sb11 2824722      0         50                    0          5-5  5 caracteres fijos, solo digitos
+3: estu_consecutivo_sbpro 2824722      0    2824722                    1        14-14 14 caracteres fijos, alfanumerico
+4:          periodo_sbpro 2824722      0         39                    0          5-5  5 caracteres fijos, solo digitos
+
+--- FALTANTES ESTRUCTURALES ---
+estu_consecutivo_sb11: 0 (0%)
+estu_consecutivo_sbpro: 0 (0%)
+periodo_sb11: 0 (0%)
+periodo_sbpro: 0 (0%)
+
+--- DUPLICADOS EXACTOS DE LAS 4 COLUMNAS ---
+Filas duplicadas adicionales: 0 (0%)
+Pares S11-Pro unicos con ambos IDs presentes: 2,824,722
+
+--- CARDINALIDAD ENTRE CONSECUTIVOS ---
+   tipo_cardinalidad n_pares pct_pares
+              <char>   <int>     <num>
+1:               1:1 2824722       100
+Consecutivos S11 asociados a mas de un consecutivo Pro: 0 de 2824722 (0%)
+Consecutivos Pro asociados a mas de un consecutivo S11: 0 de 2824722 (0%)
+
+--- CONSISTENCIA ID - PERIODO ---
+IDs Saber 11 asociados a mas de un periodo S11: 0
+IDs Saber Pro asociados a mas de un periodo Pro: 0
+
+--- VALIDACION DEL FORMATO DE PERIODO ---
+Periodos S11 no vacios con formato invalido: 0
+Periodos Pro no vacios con formato invalido: 0
+Periodos Saber 11 observados: 20001, 20002, 20011, 20012, 20021, 20022, 20031, 20032, 20041, 20042, 20051, 20052, 20061, 20062, 20071, 20072, 20081, 20082, 20091, 20092, 20101, 20102, 20111, 20112, 20121, 20122, 20131, 20132, 20141, 20142, 20151, 20152, 20161, 20162, 20171, 20172, 20181, 20182, 20191, 20192, 20201, 20202, 20211, 20212, 20221, 20222, 20231, 20232, 20241, 20242
+Periodos Saber Pro observados: 20121, 20122, 20123, 20124, 20131, 20132, 20133, 20134, 20142, 20143, 20152, 20153, 20154, 20162, 20163, 20172, 20173, 20182, 20183, 20184, 20194, 20195, 20196, 20202, 20203, 20212, 20213, 20222, 20223, 20225, 20226, 20231, 20232, 20233, 20234, 20241, 20242, 20243, 20244
+
+--- ALCANCE TEMPORAL DEL PROYECTO ---
+Ventana Saber 11 configurada: 2014-2025
+Ventana Saber Pro configurada: 2014-2024
+Filas con S11 dentro de su ventana: 803513 (28.45%)
+Filas con Pro dentro de su ventana: 2384516 (84.42%)
+Filas con Pro estrictamente posterior a S11: 2821721 (99.89%)
+Filas candidatas elegibles para este proyecto (IDs presentes + ambas ventanas + Pro posterior): 800618 (28.34%)
+
+--- COMO INTERPRETAR ESTE DIAGNOSTICO ---
+1. Si las cuatro columnas esperadas existen y los IDs tienen pocos faltantes, el archivo tiene la estructura necesaria para actuar como puente.
+2. La existencia de relaciones 1:N, N:1 o N:M NO invalida el puente; indica que hay presentaciones multiples o relaciones que requieren una regla.
+3. La regla de multiples presentaciones NO se decide automaticamente aqui.
+4. Las relaciones fuera de la ventana o con Pro no posterior deben documentarse y excluirse posteriormente mediante codigo.
+5. La prueba definitiva de cobertura se hara cuando existan los consolidados Saber 11 y Saber Pro.

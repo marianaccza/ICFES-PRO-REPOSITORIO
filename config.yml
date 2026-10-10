@@ -31,18 +31,25 @@ anios:
 fecha_consulta_dataicfes: "2026-08"
 
 rutas:
-  raw_saber11: "data/raw/saber11"
-  raw_saberpro: "data/raw/saberpro"
-  raw_cruces: "data/raw/cruces"
-
-  interim_saber11: "data/interim/saber11"
-  interim_saberpro: "data/interim/saberpro"
-  interim_cruces: "data/interim/cruces"
-
-  processed: "data/processed"
-  docs: "docs"
-  output: "output"
-  logs: "output/logs"
+  raw_saber11: "Archivos_originales/Saber11"
+  raw_saberpro: "Archivos_originales/SaberPro"
+  raw_cruces: "Archivos_originales/Cruces"
+  interim_saber11: "Archivos_generados/Calculados/Saber11"
+  interim_saberpro: "Archivos_generados/Calculados/SaberPro"
+  processed: "Archivos_generados/Renombrados"
+  renombrados_saber11: "Archivos_generados/Renombrados/Saber11"
+  renombrados_saberpro: "Archivos_generados/Renombrados/SaberPro"
+  limpios_saber11: "Archivos_generados/Limpios/Saber11"
+  limpios_saberpro: "Archivos_generados/Limpios/SaberPro"
+  tablas_apoyo: "Tablas_de_apoyo"
+  docs: "Documentacion"
+  reportes_exploracion: "Reportes/Exploracion"
+  reportes_diagnostico: "Reportes/Diagnostico"
+  reportes_limpieza: "Reportes/Limpieza"
+  reportes_cruce: "Reportes/Cruce_final"
+  auditoria: "Reportes/Auditoria_cruce"
+  output: "Base_final"
+  logs: "Reportes/Registro_ejecucion"
 
 lectura:
   encoding: "UTF-8"
@@ -75,7 +82,7 @@ rezago:
   accion_implausible: "marcar"
 
 salida:
-  archivo_base: "output/base_final.csv"
+  archivo_base: "Base_final/base_final.csv"
   separador: ","
   encoding: "UTF-8"
   decimal: "."

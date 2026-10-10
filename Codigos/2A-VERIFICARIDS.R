@@ -1,7 +1,7 @@
 
 
 
-source("R/00_setup.R")
+source("Codigos/00_setup.R")
 
 LARGO_MIN_CRUCE <- 15
 LARGO_MAX_CRUCE <- 18
@@ -111,8 +111,8 @@ if (tot_fuera == 0) {
 
 
 
-fwrite(resumen, file.path(CFG$rutas$docs, "verificacion_ids_s11.csv"), bom = TRUE)
-fwrite(matriz,  file.path(CFG$rutas$docs, "verificacion_ids_s11_matriz.csv"), bom = TRUE)
+fwrite(resumen, file.path(CFG$rutas$reportes_diagnostico, "verificacion_ids_s11.csv"), bom = TRUE)
+fwrite(matriz,  file.path(CFG$rutas$reportes_diagnostico, "verificacion_ids_s11_matriz.csv"), bom = TRUE)
 
 log_msg("Verificacion terminada. Productos en ",
-        normalizePath(CFG$rutas$docs, mustWork = FALSE))
+        normalizePath(CFG$rutas$reportes_diagnostico, mustWork = FALSE))

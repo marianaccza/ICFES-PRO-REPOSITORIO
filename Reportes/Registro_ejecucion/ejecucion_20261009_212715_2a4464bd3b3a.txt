@@ -1,0 +1,7 @@
+CODIGO MAAESTRO - INTEGRACION ICFES
+Inicio: 2026-10-09 21:27:15 
+Carpeta del proyecto: C:/Users/Mariana/Documents/ICFES-PRO-REPOSITORIO 
+Registro: Reportes/Registro_ejecucion\ejecucion_20261009_212715_2a4464bd3b3a.txt 
+
+EJECUCION DETENIDA: Falta el script: Codigos/8-REPORTE_VALIDACION_FINAL.R 
+Consulta el registro: Reportes/Registro_ejecucion\ejecucion_20261009_212715_2a4464bd3b3a.txt 

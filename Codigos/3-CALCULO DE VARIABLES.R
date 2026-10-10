@@ -1,4 +1,4 @@
-install.packages(c("readr", "dplyr"))
+source("Codigos/00_setup.R")
 
 library(readr)
 library(dplyr)
@@ -12,8 +12,8 @@ archivos <- list(
   "20152" = "Examen_Saber_11_20152.txt"
 )
 
-carpeta_salida <- "calculo"
-if (!dir.exists(carpeta_salida)) dir.create(carpeta_salida)
+carpeta_salida <- CFG$rutas$interim_saber11
+if (!dir.exists(carpeta_salida)) dir.create(carpeta_salida, recursive = TRUE)
 
 get_cols <- function(df) {
   if ("recaf_punt_lectura_critica" %in% names(df)) {
@@ -65,7 +65,7 @@ procesar_periodo <- function(periodo, ruta) {
 
 resultados <- list()
 for (periodo in names(archivos)) {
-  ruta <- archivos[[periodo]]
+  ruta <- file.path(CFG$rutas$raw_saber11, archivos[[periodo]])
   if (file.exists(ruta)) {
     df_periodo <- procesar_periodo(periodo, ruta)
     resultados[[periodo]] <- df_periodo
@@ -99,8 +99,8 @@ archivos_pro <- list(
 )
 
 
-carpeta_salida_pro <- "calculo"
-if (!dir.exists(carpeta_salida_pro)) dir.create(carpeta_salida_pro)
+carpeta_salida_pro <- CFG$rutas$interim_saberpro
+if (!dir.exists(carpeta_salida_pro)) dir.create(carpeta_salida_pro, recursive = TRUE)
 
 col_lc  <- "mod_lectura_critica_punt"
 col_rq  <- "mod_razona_cuantitat_punt"
@@ -210,7 +210,7 @@ procesar_pro <- function(año, ruta) {
 
 resultados_pro <- list()
 for (año in names(archivos_pro)) {
-  ruta <- archivos_pro[[año]]
+  ruta <- file.path(CFG$rutas$raw_saberpro, archivos_pro[[año]])
   if (file.exists(ruta)) {
     df_año <- procesar_pro(año, ruta)
     resultados_pro[[año]] <- df_año
